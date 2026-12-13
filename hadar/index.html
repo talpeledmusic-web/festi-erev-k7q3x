@@ -102,6 +102,12 @@ body.wait #title,body.ttl #title{opacity:1;transform:none}
 #x,#fs{position:fixed;z-index:8;width:46px;height:46px;border:0;background:none;color:var(--paper);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s;padding:0}
 #x{top:calc(12px + env(safe-area-inset-top));left:12px}#fs{bottom:calc(20px + env(safe-area-inset-bottom));left:12px}
 #x svg,#fs svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}
+#seek{position:fixed;z-index:8;left:64px;right:78px;bottom:calc(20px + env(safe-area-inset-bottom));height:46px;cursor:pointer;touch-action:none;direction:ltr;opacity:0;pointer-events:none;transition:opacity .6s}
+#seek i{position:absolute;left:0;right:0;top:22px;height:2px;background:var(--faint);border-radius:2px}
+#seek b{position:absolute;left:0;top:22px;height:2px;width:0;background:var(--paper);border-radius:2px}
+#seek u{position:absolute;top:15px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);box-shadow:0 1px 8px rgba(0,0,0,.6)}
+body.play #seek{opacity:1;pointer-events:auto}
+body.turn #seek{left:50%;right:auto;top:50%;bottom:auto;width:76vh;z-index:22;transform:translate(-50%,-50%) rotate(90deg) translateY(calc(50vw - 30px))}
 #tm{position:fixed;z-index:7;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));font-family:"Beit",serif;font-size:19px;color:var(--dim);direction:ltr;opacity:0;transition:opacity .6s;pointer-events:none}
 body.play #blur{opacity:1}body.play #hall,body.play #live{opacity:0 !important}body.play #dark{opacity:0}
 body.play #rail{transform:translateY(var(--up,0px))}
@@ -119,7 +125,7 @@ body.play .cord{height:8px !important}
 body.play header{opacity:0;pointer-events:none}body.play #film{pointer-events:none}
 body.turn #band{top:50% !important;left:50% !important;width:100vh !important;width:100dvh !important;height:100vw !important;transform:translate(-50%,-50%) rotate(90deg) !important;z-index:20;-webkit-mask-image:none;mask-image:none}
 body.turn #band video{object-fit:contain}
-body.turn #sub{top:50% !important;bottom:auto !important;left:50%;right:auto;width:100vh;width:100dvh;z-index:21;transform:translate(-50%,-50%) rotate(90deg) translateY(calc(50vw - 46px));font-size:20px}
+body.turn #sub{padding-bottom:26px;top:50% !important;bottom:auto !important;left:50%;right:auto;width:100vh;width:100dvh;z-index:21;transform:translate(-50%,-50%) rotate(90deg) translateY(calc(50vw - 46px));font-size:20px}
 body.turn #eve,body.turn header,body.turn #title,body.turn #tm,body.turn #fog{display:none}
 body.turn #x{z-index:22}body.turn #fs{z-index:22;opacity:.75}
 /* מסך מלא: הכתוביות עוברות לתוך הנגן, כי רק מה שבתוך האלמנט המלא נראה */
@@ -135,7 +141,7 @@ video::cue{font-family:"Typist",serif;background:rgba(0,0,0,.35)}
   body.play #band video{object-fit:contain}
   body.play #eve,body.play header,body.play #title,body.play #fog{display:none}
   body.play #sub{z-index:10;bottom:22px !important;top:auto !important;font-size:19px}
-  body.play #x{z-index:10}body.play #fs{display:none}body.play #tm{z-index:10}
+  body.play #x{z-index:10}body.play #fs{display:none}body.play #tm{z-index:10}body.play #seek{z-index:10;left:24px;bottom:6px}
 }
 /* אינטרו: נורה אחת בחושך. נגיעה מדליקה אותה, והאור שלה הוא שמגלה את הערב */
 #intro{position:fixed;inset:0;z-index:30;background:#030609;display:flex;flex-direction:column;align-items:center;cursor:pointer;overflow:hidden;transition:opacity 1.3s ease .05s}
@@ -165,7 +171,7 @@ body.pre #hall{opacity:0}body.pre #dark,body.pre #fog{opacity:0}body.pre header{
 <button class="edge l" aria-label="לנורה הבאה"></button><button class="edge r" aria-label="לנורה הקודמת"></button>
 <nav id="names"></nav>
 <div id="title"><b></b><span></span></div>
-<div id="sub"></div><div id="tm"></div>
+<div id="sub"></div><div id="tm"></div><div id="seek"><i></i><b></b><u></u></div>
 <button id="x" aria-label="חזרה לערב"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <button id="fs" aria-label="סרטון לרוחב"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <div id="intro"><div class="wire"></div><div class="lamp"><img class="off" src="bulb-off.webp" alt="" style="position:absolute;width:190px;height:190px"><img class="on" src="bulb-on.webp" alt="" style="position:absolute;width:190px;height:190px"></div><div class="glow"></div>
@@ -308,7 +314,7 @@ function layout(){const up=topY()-78;document.documentElement.style.setProperty(
 // האור נוסע על הכבל מהנורה של השיר אל הנורה הבאה, ומגיע אליה בדיוק בסוף השיר
 function progPath(){if(now<0)return;const x0=M[now].x,x1=now<M.length-1?M[now+1].x:x0+170;const d=cablePath(x0,x1);pg.setAttribute('d',d);pl.setAttribute('d',d);pLen=pl.getTotalLength();
   pg.style.strokeDasharray=pl.style.strokeDasharray=pLen+' '+pLen}
-function prog(){const d=v.duration||0;if(!d||!pLen)return;const f=Math.max(0,Math.min(1,v.currentTime/d));pg.style.strokeDashoffset=pl.style.strokeDashoffset=(pLen*(1-f)).toFixed(1);
+function prog(){const d=v.duration||0;if(!d||!pLen)return;const f=Math.max(0,Math.min(1,v.currentTime/d));if(!skd){skb.style.width=(f*100)+'%';sku.style.left=(f*100)+'%'}pg.style.strokeDashoffset=pl.style.strokeDashoffset=(pLen*(1-f)).toFixed(1);
   const left=Math.max(0,d-v.currentTime);tm.textContent=Math.floor(left/60)+' '+String(Math.floor(left%60)).padStart(2,'0')}
 function bulbPoint(i){return {x:innerWidth/2,y:78+(cableY(M[i].x)-topY())+8+BS()*0.6}}
 function grow(i,rev){if(!band.animate||body.classList.contains('turn'))return null;const p=bulbPoint(i),dx=p.x-(rect.x+rect.w/2),dy=p.y-(rect.y+rect.h/2);
@@ -347,6 +353,12 @@ let ci=0;
 v.addEventListener('timeupdate',()=>{if(now<0)return;const t=v.currentTime,c=M[now].c;if(!c.length)return;
   if(ci<0||ci>=c.length||c[ci][0]>t||c[ci][1]<t)ci=c.findIndex(q=>q[0]<=t&&t<q[1]);
   sub.textContent=ci>=0?c[ci][2]:''});
+// פס ההתקדמות: גרירה או נגיעה מזיזים בזמן. במצב המסובב הפס אנכי על המסך, אז המדידה לפי הציר האנכי
+const sk=$('#seek'),skb=sk.querySelector('b'),sku=sk.querySelector('u');let skd=false;
+const skTo=e=>{const r=sk.getBoundingClientRect(),turn=body.classList.contains('turn');const f=Math.max(0,Math.min(1,turn?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));
+  skb.style.width=(f*100)+'%';sku.style.left=(f*100)+'%';if(v.duration)v.currentTime=f*(v.duration-0.2)};
+sk.addEventListener('pointerdown',e=>{skd=true;try{sk.setPointerCapture(e.pointerId)}catch(x){}skTo(e);e.stopPropagation()});
+sk.addEventListener('pointermove',e=>{if(skd)skTo(e)});sk.addEventListener('pointerup',()=>{skd=false});sk.addEventListener('pointercancel',()=>{skd=false});
 // נגיעה בסרטון עוצרת וממשיכה; גרירה לרוחב מזיזה בזמן
 let sx=0,st=0,scrub=false,down=false;
 band.addEventListener('pointerdown',e=>{down=true;scrub=false;sx=e.clientX;st=v.currentTime;try{band.setPointerCapture(e.pointerId)}catch(x){}});
